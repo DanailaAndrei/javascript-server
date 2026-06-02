@@ -1,18 +1,9 @@
-const http = require('node:http');
+const express = require("express");
+const app = express();
 const fs = require('fs');
+const PORT = 8080;
 
-const server = http.createServer();
-
-server.on('request', (request, res) => {
-  let fileName = '404.html';
-
-  if(request.url === '/')
-    fileName = 'index.html';
-  if(request.url === '/about')
-    fileName = 'about.html';
-  if(request.url === '/contact-me')
-    fileName = 'contact-me.html';
-
+function read(fileName, req, res){
   fs.readFile(fileName, (err, data) => {
     if (err) {
         res.writeHead(500, {"content-type": "text/plain"});
@@ -24,6 +15,27 @@ server.on('request', (request, res) => {
         res.end(data);
     }
   });
+}
+
+app.get("/", (req, res) => {
+  read('index.html', req, res);
 });
 
-server.listen(8080);
+app.get("/about", (req, res) => {
+  read('about.html', req, res);
+});
+
+app.get("/contact-me", (req, res) => {
+  read('contact-me.html', req, res);
+});
+
+app.get("/{*splat}", (req, res) => {
+  read('404.html', req, res);
+});
+
+app.listen(PORT, (error) => {
+  if (error) {
+    throw error;
+  }
+  console.log(`My first Express app - listening on port ${PORT}!`);
+});
